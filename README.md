@@ -2,11 +2,11 @@
 
 Desktop web UI/UX audit, QA checklist, interactive demos, and live-page browser injector for the Amazon Product Detail Page (PDP) Share control — tested on **Fire TV Stick HD** (`ASIN: B0DVJF7528`).
 
-* **Scope:** Amazon desktop website only (not mobile app)
-* **Component Demo (Live):** `https://<your-github-username>.github.io/<your-repo-name>/` *(update after enabling GitHub Pages)*
-* **Full Amazon PDP Clone (Live):** `https://<your-github-username>.github.io/<your-repo-name>/amazon-firetv-pdp-clone.html`
-* **Spec & QA Doc (4 Pages):** [Amazon_PDP_Issue_01_Share_Menu_Redesign-v6.docx](docs/Amazon_PDP_Issue_01_Share_Menu_Redesign-v6.docx)
-
+- **Scope:** Amazon desktop website only (not mobile app)
+- **Component Demo (Live):** [https://shoaibsaifi12.github.io/amazon-desktop-share-redesign/](https://shoaibsaifi12.github.io/amazon-desktop-share-redesign/)
+- **Full Amazon PDP Clone (Live):** [https://shoaibsaifi12.github.io/amazon-desktop-share-redesign/amazon-firetv-pdp-clone.html](https://shoaibsaifi12.github.io/amazon-desktop-share-redesign/amazon-firetv-pdp-clone.html)
+- **Spec & QA Doc (4 Pages):** [Amazon_PDP_Issue_01_Share_Menu_Redesign-v6.docx](docs/Amazon_PDP_Issue_01_Share_Menu_Redesign-v6.docx)
+  
 ![Before vs After comparison on Amazon desktop PDP](assets/before-after-comparison.png)
 
 ## Why Change It?
