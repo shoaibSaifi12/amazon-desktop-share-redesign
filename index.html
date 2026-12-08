@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Desktop Share Menu Redesign - Before vs After Prototype (Issue #01)</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --border: #d5d9d9;
+      --text: #0f1111;
+      --muted: #565959;
+      --accent: #007185;
+      --shadow-sm: 0 2px 6px rgba(15, 17, 17, 0.12);
+      --shadow-lg: 0 8px 24px rgba(15, 17, 17, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      min-height: 100vh;
+    }
+
+    /* Header & Mode Switcher */
+    .header {
+      text-align: center;
+      max-width: 740px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: #e6f4f6;
+      border: 1px solid #b8e0e6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .header h1 { font-size: 21px; font-weight: 700; margin-bottom: 6px; }
+    .header p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: #e3e6e6;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+      margin-top: 14px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Mock Amazon Gallery Container */
+    .pdp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Left Hover Thumbnails */
+    .thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fafafa;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .thumb.active, .thumb:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 113, 133, 0.2);
+      color: var(--text);
+    }
+
+    /* Main Product Stage */
+    .stage {
+      position: relative;
+      height: 420px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #eef0f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .product-mock {
+      width: 175px;
+      height: 245px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #e06010 0%, #e06010 18%, #cfa06b 18%, #cfa06b 100%);
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      box-shadow: 0 14px 28px rgba(15, 17, 17, 0.16);
+      transition: transform 0.25s ease, background 0.25s ease, color 0.2s ease;
+    }
+    .product-mock strong { font-size: 16px; letter-spacing: 0.3px; margin-top: 20px; }
+    .product-mock span { font-size: 12px; opacity: 0.88; margin-top: 6px; }
+
+    /* Top-Right Overlay Controls */
+    .top-actions {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid #e7e9ec;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      color: var(--text);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .icon-circle:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+    .icon-circle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Wrapper for Share Trigger + Popover */
+    .share-anchor {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    /* =========================================
+       MODE A: LEGACY AMAZON CLICK DROPDOWN
+       ========================================= */
+    .legacy-menu {
+      position: absolute;
+      top: 48px;
+      right: -12px;
+      width: 190px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+    .legacy-menu.open { display: flex; }
+    .legacy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border: none;
+      border-bottom: 1px solid #eee;
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .legacy-item:last-child { border-bottom: none; }
+    .legacy-item:hover { background: #f7fafa; }
+    .legacy-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* =========================================
+       MODE B: REDESIGNED HOVER ICON-ONLY PILL
+       ========================================= */
+    .modern-pill {
+      position: absolute;
+      right: 48px;
+      top: 50%;
+      transform: translateY(-50%) translateX(8px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 17, 17, 0.1);
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+    .modern-pill.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(-50%) translateX(0) scale(1);
+    }
+
+    /* Invisible bridge so cursor never drops hover between button and pill */
+    .modern-pill::after {
+      content: "";
+      position: absolute;
+      right: -12px;
+      top: 0;
+      width: 14px;
+      height: 100%;
+    }
+
+    .social-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .social-btn:hover {
+      transform: translateY(-2px) scale(1.08);
+      background: #f0f2f2;
+    }
+    .social-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Accessible Tooltip on Icon Hover */
+    .social-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      background: #111827;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .social-btn:hover::after,
+    .social-btn:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .divider {
+      width: 1px;
+      height: 20px;
+      background: #e5e7eb;
+      margin: 0 2px;
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 14px;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    /* Attribution Footer */
+    .footer {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .pdp-card { grid-template-columns: 1fr; padding: 16px; }
+      .thumbs { flex-direction: row; justify-content: center; }
+      .modern-pill { right: 0; top: 48px; transform: translateY(-6px) scale(0.96); }
+      .modern-pill.open { transform: translateY(0) scale(1); }
+      .modern-pill::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge">Issue #01 • AMZ-PDP-UI-001 • ASIN B0DVJF7528</div>
+    <h1>Amazon Desktop Share Menu Redesign - Interactive Prototype</h1>
+    <p>Desktop web prototype (tested on Amazon.in): hover the left thumbnails, then toggle below to compare the current click dropdown against the proposed hover-to-open logo bar.</p>
+    <div class="mode-toggle" role="tablist" aria-label="Prototype mode">
+      <button class="mode-btn active" id="btnAfter" role="tab" aria-selected="true">After: Proposed Hover Pill</button>
+      <button class="mode-btn" id="btnBefore" role="tab" aria-selected="false">Before: Current Amazon UI</button>
+    </div>
+  </div>
+
+  <div class="pdp-card">
+    <!-- Left Thumbnail Strip (Hover to Switch) -->
+    <div class="thumbs" aria-label="Product gallery thumbnails">
+      <div class="thumb active" data-title="Box & Remote (8 GB | Wi-Fi 6)" data-bg="linear-gradient(180deg, #e06010 0%, #e06010 18%, #cfa06b 18%, #cfa06b 100%)" data-light="true">Box</div>
+      <div class="thumb" data-title="Smart Voice Search with Alexa+" data-bg="linear-gradient(180deg, #0f172a, #1e3a8a)" data-light="false">Alexa+</div>
+      <div class="thumb" data-title="1,500+ Streaming Apps" data-bg="linear-gradient(180deg, #1f2937, #111827)" data-light="false">Apps</div>
+      <div class="thumb" data-title="Directly Powered by Your TV" data-bg="linear-gradient(180deg, #0f766e, #134e4a)" data-light="false">Setup</div>
+      <div class="thumb" data-title="Compact Portable Design" data-bg="linear-gradient(180deg, #374151, #1f2937)" data-light="false">Stick</div>
+    </div>
+
+    <!-- Main Product View -->
+    <div class="stage">
+      <div class="top-actions">
+        <!-- Share Anchor -->
+        <div class="share-anchor" id="shareAnchor">
+          <!-- AFTER: Modern Hover Icon-Only Pill (WA -> IG -> X -> FB -> Pinterest -> Email | Copy) -->
+          <div class="modern-pill" id="modernPill" role="menu" aria-label="Share product">
+            <!-- WhatsApp -->
+            <button class="social-btn" data-action="whatsapp" data-tooltip="WhatsApp" aria-label="Share on WhatsApp">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.77 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.21.55.33.07.12.07.7-.17 1.38z"/></svg>
+            </button>
+            <!-- Instagram (Smart Copy + DM) -->
+            <button class="social-btn" data-action="instagram" data-tooltip="Instagram" aria-label="Share on Instagram Direct">
+              <svg width="20" height="20" viewBox="0 0 24 24">
+                <defs>
+                  <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#feda75"/>
+                    <stop offset="35%" stop-color="#fa7e1e"/>
+                    <stop offset="65%" stop-color="#d62976"/>
+                    <stop offset="100%" stop-color="#4f5bd5"/>
+                  </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#igGrad)"/>
+                <circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="1.9"/>
+                <circle cx="17.2" cy="6.8" r="1.2" fill="#fff"/>
+              </svg>
+            </button>
+            <!-- X -->
+            <button class="social-btn" data-action="x" data-tooltip="X" aria-label="Share on X">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#111"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </button>
+            <!-- Facebook -->
+            <button class="social-btn" data-action="facebook" data-tooltip="Facebook" aria-label="Share on Facebook">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2"><path d="M22 12.07C22 6.51 17.52 2 12 2S2 6.51 2 12.07c0 5.02 3.66 9.18 8.44 9.93v-7.03H7.9v-2.9h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.77l-.44 2.9h-2.33V22c4.78-.75 8.43-4.91 8.43-9.93z"/></svg>
+            </button>
+            <!-- Pinterest (Before Email) -->
+            <button class="social-btn" data-action="pinterest" data-tooltip="Pinterest" aria-label="Share on Pinterest">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#E60023"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.18-5.01 1.18-5.01s-.3-.6-.3-1.49c0-1.4.81-2.44 1.82-2.44.86 0 1.27.64 1.27 1.42 0 .86-.55 2.15-.83 3.35-.24 1 .5 1.81 1.48 1.81 1.78 0 3.15-1.88 3.15-4.58 0-2.4-1.72-4.07-4.18-4.07-2.85 0-4.52 2.14-4.52 4.35 0 .86.33 1.78.75 2.28.08.1.09.19.07.29-.08.32-.25 1-.28 1.14-.04.18-.15.22-.34.13-1.25-.58-2.03-2.41-2.03-3.88 0-3.16 2.3-6.06 6.62-6.06 3.48 0 6.18 2.48 6.18 5.79 0 3.45-2.18 6.23-5.2 6.23-1.02 0-1.97-.53-2.3-1.15l-.62 2.38c-.23.87-.84 1.97-1.25 2.64.94.29 1.94.45 2.98.45 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+            </button>
+            <!-- Email -->
+            <button class="social-btn" data-action="email" data-tooltip="Email" aria-label="Share via Email">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </button>
+            <div class="divider" aria-hidden="true"></div>
+            <!-- Copy Link -->
+            <button class="social-btn" data-action="copy" data-tooltip="Copy Link" aria-label="Copy product link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+          </div>
+
+          <!-- BEFORE: Legacy Click-Only Vertical Text Menu -->
+          <div class="legacy-menu" id="legacyMenu" role="menu">
+            <button class="legacy-item" data-action="email">
+              <span class="legacy-item-left">✉️ Email</span>
+              <span id="legacyClose" aria-label="Close">✕</span>
+            </button>
+            <button class="legacy-item" data-action="pinterest"><span class="legacy-item-left">📌 Pinterest</span></button>
+            <button class="legacy-item" data-action="facebook"><span class="legacy-item-left">📘 Facebook</span></button>
+            <button class="legacy-item" data-action="x"><span class="legacy-item-left">✖️ X</span></button>
+            <button class="legacy-item" data-action="copy"><span class="legacy-item-left">🔗 Copy Link</span></button>
+          </div>
+
+          <!-- Share Trigger Button -->
+          <button class="icon-circle" id="shareTrigger" aria-haspopup="menu" aria-expanded="false" aria-label="Share product">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Wishlist Heart -->
+        <button class="icon-circle" aria-label="Add to Wish List" onclick="showToast('Added to Wish List')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="product-mock" id="productMock">
+        <strong>fire tv stick HD</strong>
+        <span id="productViewLabel">Box &amp; Remote (8 GB | Wi-Fi 6)</span>
+      </div>
+      <div class="caption" id="modeHint">Hover over the Share icon (top right) to reveal the compact logo pill.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    UX &amp; QA Case Study by <strong>Shoaib Saifi</strong> •
+    <a href="amazon-firetv-pdp-clone.html">Try Full Amazon PDP Clone →</a> •
+    <a href="docs/Amazon_PDP_Issue_01_Share_Menu_Redesign-v6.docx" download>Case Study (.docx)</a> •
+    <a href="https://www.linkedin.com/in/shoaib-saifi-ba476a187/" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PRODUCT_TITLE = "Amazon Fire TV Stick HD with Alexa+";
+    const PRODUCT_URL = "https://www.amazon.in/dp/B0DVJF7528";
+
+    let mode = "after"; // "after" | "before"
+    let openTimer = null;
+    let closeTimer = null;
+
+    const btnAfter = document.getElementById("btnAfter");
+    const btnBefore = document.getElementById("btnBefore");
+    const shareAnchor = document.getElementById("shareAnchor");
+    const shareTrigger = document.getElementById("shareTrigger");
+    const modernPill = document.getElementById("modernPill");
+    const legacyMenu = document.getElementById("legacyMenu");
+    const modeHint = document.getElementById("modeHint");
+    const toast = document.getElementById("toast");
+
+    // Hover thumbnail preview (mirrors existing Amazon gallery behavior)
+    document.querySelectorAll(".thumb").forEach(thumb => {
+      thumb.addEventListener("mouseenter", () => {
+        document.querySelectorAll(".thumb").forEach(t => t.classList.remove("active"));
+        thumb.classList.add("active");
+        const mock = document.getElementById("productMock");
+        mock.style.background = thumb.dataset.bg;
+        mock.style.color = thumb.dataset.light === "true" ? "#111827" : "#ffffff";
+        document.getElementById("productViewLabel").textContent = thumb.dataset.title;
+      });
+    });
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      closeAll();
+      btnAfter.classList.toggle("active", mode === "after");
+      btnBefore.classList.toggle("active", mode === "before");
+      btnAfter.setAttribute("aria-selected", mode === "after");
+      btnBefore.setAttribute("aria-selected", mode === "before");
+      modeHint.textContent = mode === "after"
+        ? "Hover over the Share icon (top right) to reveal the compact logo pill."
+        : "Click the Share icon (top right) to see the legacy text dropdown overlapping the image.";
+    }
+
+    btnAfter.addEventListener("click", () => setMode("after"));
+    btnBefore.addEventListener("click", () => setMode("before"));
+
+    function closeAll() {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      modernPill.classList.remove("open");
+      legacyMenu.classList.remove("open");
+      shareTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    // Hover-intent open & safe grace close for AFTER mode
+    shareAnchor.addEventListener("mouseenter", () => {
+      if (mode !== "after") return;
+      clearTimeout(closeTimer);
+      openTimer = setTimeout(() => {
+        modernPill.classList.add("open");
+        shareTrigger.setAttribute("aria-expanded", "true");
+      }, 240);
+    });
+
+    shareAnchor.addEventListener("mouseleave", () => {
+      if (mode !== "after") return;
+      clearTimeout(openTimer);
+      closeTimer = setTimeout(() => {
+        modernPill.classList.remove("open");
+        shareTrigger.setAttribute("aria-expanded", "false");
+      }, 500);
+    });
+
+    // Click fallback (always works for touch/keyboard + legacy mode)
+    shareTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (mode === "before") {
+        const isOpen = legacyMenu.classList.toggle("open");
+        shareTrigger.setAttribute("aria-expanded", String(isOpen));
+      } else {
+        const isOpen = modernPill.classList.toggle("open");
+        shareTrigger.setAttribute("aria-expanded", String(isOpen));
+      }
+    });
+
+    document.getElementById("legacyClose").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAll();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!shareAnchor.contains(e.target)) closeAll();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAll();
+    });
+
+    // Share Handlers
+    document.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const action = btn.dataset.action;
+        const encodedText = encodeURIComponent(`${PRODUCT_TITLE} - ${PRODUCT_URL}`);
+        const encodedUrl = encodeURIComponent(PRODUCT_URL);
+
+        if (action === "whatsapp") {
+          window.open(`https://wa.me/?text=${encodedText}`, "_blank", "noopener");
+          showToast("Opening WhatsApp share...");
+        } else if (action === "instagram") {
+          window.open("https://www.instagram.com/direct/inbox/", "_blank", "noopener");
+          await copyToClipboard(PRODUCT_URL);
+          showToast("Link copied - opening Instagram Direct...");
+        } else if (action === "x") {
+          window.open(`https://twitter.com/intent/tweet?text=${encodedText}`, "_blank", "noopener");
+        } else if (action === "facebook") {
+          window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, "_blank", "noopener");
+        } else if (action === "pinterest") {
+          window.open(`https://pinterest.com/pin/create/button/?url=${encodedUrl}`, "_blank", "noopener");
+        } else if (action === "email") {
+          window.location.href = `mailto:?subject=${encodeURIComponent(PRODUCT_TITLE)}&body=${encodedText}`;
+        } else if (action === "copy") {
+          await copyToClipboard(PRODUCT_URL);
+          showToast("Product link copied to clipboard");
+        }
+        closeAll();
+      });
+    });
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+  </script>
+</body>
+</html>

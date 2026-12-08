@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Amazon Desktop Share Redesign Tester (AMZ-PDP-UI-001)",
+  "version": "1.0.0",
+  "description": "Live browser test of the hover-to-open Share logo pill (WhatsApp, Instagram Direct, X, Facebook, Pinterest, Email, Copy Link) on Amazon desktop product pages.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.in/*",
+        "https://www.amazon.com/*"
+      ],
+      "css": ["styles.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
